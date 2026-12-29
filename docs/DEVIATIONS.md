@@ -13,6 +13,9 @@ Everything below differs from [BUILD_PLAN.md](BUILD_PLAN.md) or settles somethin
 - **Pre-commit hook:** the appendix version pipes the staged diff into `grep -q`. With `pipefail`, a match near
   the top of a large diff ends the pipe early and counts as "no match", so the hook lets it through.
   `tests/test_hooks.py` proves this; the shipped hook reads the diff from a here-string.
+- **Deploy script:** two lines differ from the appendix. Cloudflare answers asset uploads with HTTP 202, which the
+  script rejected. The check of the page fallback piped `curl` into `grep -q`, which closes the pipe early and
+  fails under `pipefail`, like the hook above.
 
 ## Testbed
 
