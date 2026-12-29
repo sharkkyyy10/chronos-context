@@ -45,6 +45,7 @@ select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
 
 [tool.ruff.lint.per-file-ignores]
 "src/chronos_context/cli.py" = ["B008"]
+"src/chronos_context/vocab.py" = ["SIM905"] # word lists read better as text
 
 [tool.mypy]
 python_version = "3.11"

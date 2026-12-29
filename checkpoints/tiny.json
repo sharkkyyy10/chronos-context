@@ -1,0 +1,29 @@
+{
+  "sha256": "012d9336230e115dd2df8a50354b6c82a4b6f4b39918c50ceea6af12e4e99d97",
+  "plan": {
+    "seed": 11,
+    "steps": 1800,
+    "tokens": 8192,
+    "short": 64,
+    "long": 2048,
+    "ramp": 0.7,
+    "lr": 0.002,
+    "warmup": 100,
+    "drills": 300,
+    "std": 0.02,
+    "threads": 8
+  },
+  "accuracy": {
+    "needle": 1.0,
+    "multi_needle": 0.995,
+    "count_negation": 0.885,
+    "copy_span": 0.905,
+    "multi_instruction": 0.9117
+  },
+  "accuracy_prompt_tokens": 1024,
+  "accuracy_examples": 200,
+  "train_seconds": 1073,
+  "torch": "2.16.0+cpu",
+  "platform": "linux-x86_64",
+  "generated_by": "chronos-context train"
+}
