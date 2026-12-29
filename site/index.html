@@ -103,6 +103,19 @@
         <details><summary>Show the numbers</summary><section id="ablation-numbers" class="table-host" aria-label="Ablation numbers" tabindex="0"></section></details>
       </section>
 
+      <section id="amnesia-section" aria-labelledby="amnesia-title" hidden>
+        <h2 id="amnesia-title">Selective amnesia</h2>
+        <p>Each prompt opens with three instructions, followed by a long text. Do they fade together as the cache shrinks? Not with our method. With 15% of the slots it still signs the right name and gives the right number every time, but says the right word in only <span data-obeyed="ours 15 word"></span> of the prompts. Protection does not make forgetting fairer. It moves the loss to whatever is not locked.</p>
+        <p>H2O-style eviction keeps every instruction here, probably because the first tokens of a text have had the most time to collect attention. The model never learned the fourth kind, picking the allowed one of two colours: it is right in <span data-obeyed="ours 100 choice"></span> with a full cache, and guessing gives 50%. The chart shows it, but the spread below leaves it out.</p>
+        <div class="controls">
+          <label for="amnesia-method">Method</label>
+          <select id="amnesia-method" data-testid="amnesia-method"></select>
+        </div>
+        <div id="amnesia" data-testid="amnesia"></div>
+        <details><summary>Show how even each method is</summary><section id="spread" class="table-host" aria-label="Spread between instructions" tabindex="0"></section></details>
+        <p>This follows <a href="https://arxiv.org/abs/2510.00231">The Pitfalls of KV Cache Compression</a> (ACL 2026), which found it on large models with eviction. Related: a <a href="https://aclanthology.org/2026.acl-long.1123/">security analysis of cache compression</a> (ACL 2026), where merging weakened safety behaviour, and work on protecting structure during eviction.</p>
+      </section>
+
       <section aria-labelledby="prior">
         <h2 id="prior">Prior art and what is different</h2>
         <p>Novelty status: we found no defensible new technique here; this is a reproduction and benchmark study.</p>

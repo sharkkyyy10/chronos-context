@@ -3,15 +3,18 @@ import "@fontsource/newsreader/600.css";
 import "@fontsource/ibm-plex-mono/400.css";
 import "@fontsource/ibm-plex-mono/500.css";
 import "./style.css";
-import { getJson, type Mbb, type Tasks } from "./data";
+import { getJson, type Instructions, type Mbb, type Tasks } from "./data";
 import { mergeFigure } from "./figure";
 import { watchMotion } from "./motion";
 import {
   ABLATIONS,
   accuracyChart,
   accuracyTable,
+  amnesiaChart,
   fillNumbers,
+  fillObeyed,
   METHODS,
+  spreadTable,
   TASKS,
   tally,
   versusTable,
@@ -59,5 +62,23 @@ function results(): void {
   need("#store-cost").textContent = `${percent(Math.min(...share))} to ${percent(Math.max(...share))}`;
 }
 
+async function amnesia(): Promise<void> {
+  const section = need<HTMLElement>("#amnesia-section");
+  if (!__MOONSHOT__) {
+    section.remove();
+    return;
+  }
+  section.hidden = false;
+  const data = await getJson<Instructions>("/data/instructions.json");
+  const picker = need<HTMLSelectElement>("#amnesia-method");
+  choices(picker, Object.fromEntries(Object.entries(METHODS).map(([k, look]) => [k, look.name])));
+  picker.value = "baseline:evict_h2o";
+  const draw = () => amnesiaChart(need("#amnesia"), data, picker.value);
+  picker.addEventListener("change", draw);
+  draw();
+  spreadTable(need("#spread"), data);
+  fillObeyed(section, data);
+}
+
 results();
-await figure();
+await Promise.all([figure(), amnesia()]);

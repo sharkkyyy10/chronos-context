@@ -38,18 +38,21 @@ test("a bubble lists the tokens it stands for", async ({ page }) => {
   expect(text.split(" · ")).toHaveLength(size);
 });
 
-test("restored tokens come back in some layer", async ({ page }) => {
-  await open(page);
-  const last = Number(await page.getByTestId("step").getAttribute("max"));
-  let seen = 0;
-  for (const layer of ["0", "1", "2", "3"]) {
+test("restored tokens come back in some layer", async ({ context }) => {
+  const walk = async (layer: string): Promise<number> => {
+    const page = await context.newPage();
+    await open(page);
     await page.getByTestId("layer").selectOption(layer);
+    const last = Number(await page.getByTestId("step").getAttribute("max"));
+    let seen = 0;
     for (let step = 0; step <= last; step++) {
       await goTo(page, step);
       seen += await strip(page).locator('.tok[data-state="back"]').count();
     }
-  }
-  expect(seen).toBeGreaterThan(0);
+    return seen;
+  };
+  const seen = await Promise.all(["0", "1", "2", "3"].map(walk));
+  expect(Math.max(...seen)).toBeGreaterThan(0);
 });
 
 test("play walks through the steps and pauses", async ({ page }) => {
@@ -59,6 +62,14 @@ test("play walks through the steps and pauses", async ({ page }) => {
   await expect(strip(page)).not.toHaveAttribute("data-step", "0");
   await page.getByTestId("play").click();
   await expect(page.getByTestId("play")).toHaveText("Play");
+});
+
+test("the instruction study redraws for another method", async ({ page }) => {
+  await page.goto("/");
+  const chart = page.getByTestId("amnesia").locator("svg");
+  await expect(chart).toHaveAttribute("aria-label", /H2O/);
+  await page.getByTestId("amnesia-method").selectOption("ours");
+  await expect(chart).toHaveAttribute("aria-label", /Ours/);
 });
 
 test("choosing a task redraws the results", async ({ page }) => {

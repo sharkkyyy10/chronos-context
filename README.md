@@ -68,6 +68,43 @@ Share of prompts answered exactly (%), averaged over the four tasks:
 
 Restore helps a little at 35% and 50% of the slots. At 15% it hurts, because the returning tokens crowd out the others.
 
+### Selective amnesia
+
+Do instructions at the start of a prompt fade together as the cache shrinks? Each of 200 prompts opens with three instructions, followed by a long text. Instructions obeyed (%), with 15% of the slots:
+
+<!-- table:obeyed -->
+| 15% of the slots | say a word | sign a name | give a number | pick the allowed colour |
+| --- | ---: | ---: | ---: | ---: |
+| **ours**: merge, protect, restore | 49.0 | 100.0 | 100.0 | 35.3 |
+| evict, same protection | 94.8 | 100.0 | 100.0 | 49.7 |
+| evict by attention (H2O) | 100.0 | 100.0 | 100.0 | 60.8 |
+| merge naively | 92.9 | 92.1 | 96.7 | 50.3 |
+| merge values, CaM style | 100.0 | 100.0 | 100.0 | 58.8 |
+| first and newest tokens (StreamingLLM) | 0.0 | 0.0 | 0.0 | 0.0 |
+| full cache | 100.0 | 100.0 | 100.0 | 57.5 |
+<!-- /table -->
+
+Points between the best and the worst kind (0 is even). The model never learned to pick the allowed colour: it is right about as often as a coin flip even with a full cache, so that kind is left out here.
+
+<!-- table:spread -->
+| cache slots | 15% | 25% | 35% | 50% | 75% | 100% |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| **ours**: merge, protect, restore | 51.0 | 4.5 | 1.3 | 0.0 | 0.0 | 0.0 |
+| evict, same protection | 5.2 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| evict by attention (H2O) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| merge naively | 4.7 | 4.5 | 0.0 | 0.7 | 0.0 | 0.0 |
+| merge values, CaM style | 0.0 | 0.0 | 0.0 | 0.7 | 0.0 | 0.0 |
+| first and newest tokens (StreamingLLM) | 0.0 | 0.7 | 0.7 | 2.2 | 1.4 | 0.0 |
+| ours without restore | 17.4 | 3.2 | 1.9 | 0.0 | 0.0 | 0.0 |
+| ours without protection | 6.2 | 2.2 | 0.7 | 0.0 | 0.0 | 0.0 |
+<!-- /table -->
+
+- **The published effect shows up with our method.** With 15% of the slots it still signs the right name and gives the right number, but says the right word in only half of the prompts.
+- **Protection and restore do not make forgetting fairer.** We expected them to. Protection moves the loss to whatever is not locked, and restore adds to it.
+- **An even score can be an even failure.** With 15% of the slots, keeping the first and newest tokens forgets every instruction.
+
+This follows [The Pitfalls of KV Cache Compression](https://arxiv.org/abs/2510.00231) (ACL 2026), which found the effect on large models with eviction. Related: a [security analysis of cache compression](https://aclanthology.org/2026.acl-long.1123/) (ACL 2026), where merging weakened safety behaviour. Building the site with `MOONSHOT=0` leaves the study out.
+
 ## What we could not reproduce
 
 - **Merging beating eviction.** CaM reports that merging keeps more quality than evicting. Our CaM-style baseline loses to H2O-style eviction at every cache size. It is our own version of the idea, on one small model and tasks that need exact words, so this says little about the original.

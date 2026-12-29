@@ -37,6 +37,23 @@ export interface Tasks {
   ours_minus: Versus[];
 }
 
+export type Kind = "word" | "name" | "number" | "choice";
+
+export interface Instructions {
+  generated_by: string;
+  prompts: number;
+  learned: string[];
+  rows: {
+    method: string;
+    budget: number;
+    success: Record<Kind, number>;
+    mean: number;
+    spread: number;
+    spread_ci_low: number;
+    spread_ci_high: number;
+  }[];
+}
+
 export async function getJson<T>(path: string): Promise<T> {
   const res = await fetch(path);
   if (!res.ok) throw new Error(`${path}: HTTP ${res.status}`);

@@ -28,6 +28,12 @@ TASKS = {
     "count_negation": "count with negation",
     "copy_span": "copy 16 words",
 }
+INSTRUCTIONS = {
+    "word": "say a word",
+    "name": "sign a name",
+    "number": "give a number",
+    "choice": "pick the allowed colour",
+}
 
 
 def _table(header: list[str], rows: list[list[str]], text_columns: int = 1) -> str:
@@ -96,11 +102,44 @@ def duels(results: Path) -> str:
     return _table(["ours against", "ahead", "level", "behind"], rows)
 
 
+def _instructions(results: Path) -> dict[str, Any]:
+    doc: dict[str, Any] = json.loads((results / "instructions.json").read_text(encoding="utf-8"))
+    return doc
+
+
+def obeyed(results: Path) -> str:
+    """Instructions obeyed (%) per kind, at the smallest cache and with a full one."""
+    doc = _instructions(results)
+    success = {(r["method"], r["budget"]): r["success"] for r in doc["rows"]}
+    kinds = list(doc["rows"][0]["success"])
+    rows = [
+        [name, *(_percent(success[method, 15][kind]) for kind in kinds)] for method, name in NAMES.items()
+    ]
+    rows.append(["full cache", *(_percent(success["ours", 100][kind]) for kind in kinds)])
+    return _table(["15% of the slots", *(INSTRUCTIONS[kind] for kind in kinds)], rows)
+
+
+def spread(results: Path) -> str:
+    """Points between the best and the worst learned kind of instruction."""
+    rows_ = _instructions(results)["rows"]
+    value = {(r["method"], r["budget"]): r["spread"] for r in rows_}
+    budgets = sorted({r["budget"] for r in rows_})
+    names = {
+        **NAMES,
+        "ablation:no_restore": "ours without restore",
+        "ablation:no_protection": "ours without protection",
+    }
+    rows = [[name, *(_percent(value[method, b]) for b in budgets)] for method, name in names.items()]
+    return _table(["cache slots", *(f"{b:.0f}%" for b in budgets)], rows)
+
+
 TABLES: dict[str, Callable[[Path], str]] = {
     "accuracy": accuracy,
     "by-task": by_task,
     "ablations": ablations,
     "duels": duels,
+    "obeyed": obeyed,
+    "spread": spread,
 }
 
 

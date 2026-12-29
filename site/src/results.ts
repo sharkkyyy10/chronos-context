@@ -1,5 +1,5 @@
 import { type ChartPoint, lineChart, type Series, table } from "./chart";
-import type { Mbb, MbbPoint, Tasks, Versus } from "./data";
+import type { Instructions, Kind, Mbb, MbbPoint, Tasks, Versus } from "./data";
 
 interface Look {
   name: string;
@@ -31,6 +31,13 @@ export const TASKS: Record<string, string> = {
   count_negation: "Count with negation",
   copy_span: "Copy a span",
 };
+
+const KINDS: { kind: Kind; name: string; color: string }[] = [
+  { kind: "word", name: "Say a word", color: "#7a4fd0" },
+  { kind: "name", name: "Sign a name", color: "#b98500" },
+  { kind: "number", name: "Give a number", color: "#0891b2" },
+  { kind: "choice", name: "Pick the allowed colour (never learned)", color: "#d9622b" },
+];
 
 const TICKS = [0, 25, 50, 75, 100];
 
@@ -129,6 +136,44 @@ export function versusTable(host: HTMLElement, tasks: Tasks, task: string): void
   );
 }
 
+/** Success per kind of instruction against cache size, for one method. */
+export function amnesiaChart(host: HTMLElement, data: Instructions, method: string): void {
+  const rows = data.rows.filter((r) => r.method === method);
+  lineChart(host, {
+    title: `Instructions still obeyed against cache size, ${METHODS[method]?.name ?? method}`,
+    xLabel: "Cache slots (% of prompt tokens)",
+    yLabel: "Obeyed",
+    xTicks: TICKS,
+    xFormat: String,
+    log: false,
+    series: KINDS.map((k) => ({
+      name: k.name,
+      color: k.color,
+      points: rows.map((r) => ({ x: r.budget, y: r.success[k.kind], what: `${r.budget}% of the slots` })),
+    })),
+    note: `Source: results/instructions.json. ${data.prompts} prompts, three instructions each at the start of the prompt.`,
+  });
+}
+
+/** Best minus worst kind of instruction, per method and cache size. */
+export function spreadTable(host: HTMLElement, data: Instructions): void {
+  const budgets = [...new Set(data.rows.map((r) => r.budget))].sort((a, b) => a - b);
+  table(
+    host,
+    "Spread between the best and the worst learned kind of instruction (0 is perfectly even)",
+    ["Method", ...budgets.map((b) => `${b}%`)],
+    Object.entries({ ...METHODS, ...ABLATIONS })
+      .filter(([m], i, all) => all.findIndex(([other]) => other === m) === i)
+      .map(([method, look]) => [
+        method === "baseline:merge_naive" ? "Merge naively" : look.name,
+        ...budgets.map((b) => {
+          const r = data.rows.find((row) => row.method === method && row.budget === b);
+          return r ? r.spread.toFixed(3) : "n/a";
+        }),
+      ]),
+  );
+}
+
 const percent = (v: number) => `${Math.round(100 * v)}%`;
 
 /** Fill the numbers in the text from the result files, so that prose and data cannot drift apart. */
@@ -144,5 +189,13 @@ export function fillNumbers(root: ParentNode, mbb: Mbb, tasks: Tasks): void {
       (d) => d.against === against && d.budget === Number(budget) && d.task === "all",
     );
     node.textContent = v ? `${v.mean > 0 ? "+" : "−"}${Math.abs(100 * v.mean).toFixed(1)}` : "n/a";
+  }
+}
+
+export function fillObeyed(root: ParentNode, data: Instructions): void {
+  for (const node of root.querySelectorAll<HTMLElement>("[data-obeyed]")) {
+    const [method = "", budget = "", kind = ""] = (node.dataset.obeyed ?? "").split(" ");
+    const row = data.rows.find((r) => r.method === method && r.budget === Number(budget));
+    node.textContent = row ? percent(row.success[kind as Kind]) : "n/a";
   }
 }

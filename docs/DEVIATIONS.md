@@ -53,3 +53,15 @@ Everything below differs from [BUILD_PLAN.md](BUILD_PLAN.md) or settles somethin
 - **Ablations are named `ablation:…`** in `mbb.json`, so that only real alternatives count as baselines.
 - **Quality is the share of prompts answered exactly,** averaged over the four tasks. The interval resamples prompt
   numbers across all tasks together.
+
+## Site and instruction study
+
+- **The recorded run is chosen,** not drawn at random: the first of the candidates that restores tokens and answers
+  correctly. The caption says so.
+- **The figure has a layer picker.** Slots differ from layer to layer, so there is no single picture of "the" cache.
+- **Tables in the README and numbers in the site's text come from the result files.** `chronos-context report` fills
+  the tables, and a test fails when they are out of date.
+- **One kind of instruction is not scored for fairness.** The model never learned to pick the allowed one of two
+  colours. Its numbers are shown, but the spread between kinds leaves it out.
+- **The instruction study is on by default.** Its tests pass and it reproduces the uneven loss. The hoped-for effect
+  of protection and restore did not appear; README and site report that.
