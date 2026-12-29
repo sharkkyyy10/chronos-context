@@ -19,9 +19,9 @@ watchMotion();
 const mbb = await getJson<Mbb>("/data/mbb.json");
 const name = (method: string) => method.replace("baseline:", "").replaceAll("_", " ");
 lineChart(need("#pareto"), {
-  title: "Surviving fraction of a fact against cache size",
-  xLabel: "Cache size (% of all tokens)",
-  yLabel: "Surviving fraction",
+  title: "Exact answers against cache size",
+  xLabel: "Cache slots (% of prompt tokens)",
+  yLabel: "Exact answers",
   xTicks: [0, 25, 50, 75, 100],
   xFormat: String,
   log: false,

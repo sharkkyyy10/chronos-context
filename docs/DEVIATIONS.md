@@ -42,3 +42,14 @@ Everything below differs from [BUILD_PLAN.md](BUILD_PLAN.md) or settles somethin
 - **Restored tokens are left alone for 8 steps,** unless the budget cannot be met otherwise.
 - **τ, ρ and the limits were checked on seed 777 only.** Changing them made little difference, so the plan's values
   stayed. The benchmark uses seed 1234.
+
+## Benchmark
+
+- **Extra baseline `evict_protect`:** eviction by attention with the same locked classes as ours. Without it, a
+  comparison of merging with evicting would really be a comparison of protection with no protection.
+- **Extra ablation `window_only`:** merging with the recent window but no protected classes.
+- **The full run uses 200 prompts per task** and takes 34 minutes on eight cores. The quick run uses four methods,
+  one budget and 512-token prompts.
+- **Ablations are named `ablation:…`** in `mbb.json`, so that only real alternatives count as baselines.
+- **Quality is the share of prompts answered exactly,** averaged over the four tasks. The interval resamples prompt
+  numbers across all tasks together.
