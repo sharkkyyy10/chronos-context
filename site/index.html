@@ -103,6 +103,18 @@
         <details><summary>Show the numbers</summary><section id="ablation-numbers" class="table-host" aria-label="Ablation numbers" tabindex="0"></section></details>
       </section>
 
+      <section aria-labelledby="prior">
+        <h2 id="prior">Prior art and what is different</h2>
+        <p>Novelty status: we found no defensible new technique here; this is a reproduction and benchmark study.</p>
+        <ul>
+          <li><strong>Merging the cache:</strong> <a href="https://proceedings.mlr.press/v235/zhang24n.html">CaM</a>, <a href="https://arxiv.org/abs/2407.08454">KVMerger</a>, <a href="https://arxiv.org/abs/2503.01330">WeightedKV</a>, <a href="https://arxiv.org/abs/2503.10714">ZSMerge</a>, <a href="https://arxiv.org/abs/2406.13035">D2O</a>.</li>
+          <li><strong>Evicting from it:</strong> <a href="https://arxiv.org/abs/2306.14048">H2O</a>, <a href="https://arxiv.org/abs/2309.17453">StreamingLLM</a>.</li>
+          <li><strong>Reversible compression at the API level:</strong> LiteLLM's <a href="https://docs.litellm.ai/docs/completion/prompt_compression"><code>compress()</code></a> returns stubs and a retrieval tool; <a href="https://github.com/diillson/chatcli">ChatCLI</a> has a reversible compression layer.</li>
+        </ul>
+        <p>The matching and the mass term come from <a href="https://arxiv.org/abs/2210.09461">Token Merging</a> for vision transformers. <a href="https://arxiv.org/abs/2504.09936">KeepKV</a> also aims at merging without lasting loss.</p>
+        <p>What we add is the comparison: merging and evicting under the same protected classes, with a model small enough to rerun on a laptop. Protection and restore are ablations here, not inventions.</p>
+      </section>
+
       <section aria-labelledby="limits">
         <h2 id="limits">Honest limits</h2>
         <ul>

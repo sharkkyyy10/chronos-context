@@ -14,6 +14,7 @@ import typer
 from chronos_context import __version__, mbb
 from chronos_context import bench as benchmark
 from chronos_context import demo as demonstration
+from chronos_context import report as tables
 from chronos_context import train as training
 from chronos_context.eval import run
 from chronos_context.policy import METHODS
@@ -116,3 +117,13 @@ def demo(
     command = "chronos-context demo --out site/public/data/merge-demo.json"
     _write(demonstration.export(training.load(ckpt), task, length, ratio, seed, command), out)
     typer.echo(f"wrote {out}")
+
+
+@app.command()
+def report(
+    page: Path = typer.Option(Path("README.md"), help="Markdown file with table markers."),
+    results: Path = typer.Option(Path("results"), help="Folder with the result files."),
+) -> None:
+    """Refresh the tables of the README from the result files."""
+    page.write_text(tables.fill(page.read_text(encoding="utf-8"), results), encoding="utf-8")
+    typer.echo(f"updated {page}")
