@@ -28,3 +28,17 @@ Everything below differs from [BUILD_PLAN.md](BUILD_PLAN.md) or settles somethin
 - **The hash covers the weights,** not the file, so it does not depend on the archive format. `check_ckpt.py` also
   checks that the training plan in the code is the one behind the checkpoint.
 - **pytest-xdist** is an extra development dependency: it runs the tests in parallel.
+
+## Method
+
+- **The threshold gives way to the budget.** The plan asks for pairs at least τ similar and for a budget met within
+  2%. When too few pairs are similar enough, τ falls in steps of 0.1 until the budget fits.
+- **Room is made before tokens arrive,** so no layer ever holds more slots than allowed, not even for a moment.
+  The 64-token window counts the arriving tokens. Single steps free up to 8 slots at once to save matching rounds.
+- **Matching runs whenever room is needed,** which is every 32 tokens (the stride) while reading.
+- **Only single-token steps count towards a restore,** and the attention that counts is the largest over the heads.
+- **A restore pays first.** Other slots merge to free the space. At most 32 tokens return at once; if the slot holds
+  more, those that best match the current query return and the rest stay averaged.
+- **Restored tokens are left alone for 8 steps,** unless the budget cannot be met otherwise.
+- **τ, ρ and the limits were checked on seed 777 only.** Changing them made little difference, so the plan's values
+  stayed. The benchmark uses seed 1234.
