@@ -10,3 +10,6 @@ Everything below differs from [BUILD_PLAN.md](BUILD_PLAN.md) or settles somethin
   `scripts/validate_mbb.mjs`, which is the one shipped.
 - **MBB unit:** `budget_unit` is `percent_kv` (live slots as a percentage of the prompt's tokens), as section 9
   allows for this project.
+- **Pre-commit hook:** the appendix version pipes the staged diff into `grep -q`. With `pipefail`, a match near
+  the top of a large diff ends the pipe early and counts as "no match", so the hook lets it through.
+  `tests/test_hooks.py` proves this; the shipped hook reads the diff from a here-string.
