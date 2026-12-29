@@ -3,11 +3,20 @@ import "@fontsource/newsreader/600.css";
 import "@fontsource/ibm-plex-mono/400.css";
 import "@fontsource/ibm-plex-mono/500.css";
 import "./style.css";
-import { lineChart, table } from "./chart";
-import { getJson, type Mbb } from "./data";
+import { getJson, type Mbb, type Tasks } from "./data";
+import { mergeFigure } from "./figure";
 import { watchMotion } from "./motion";
-
-const COLOURS = ["#7a4fd0", "#d9622b", "#0891b2"];
+import {
+  ABLATIONS,
+  accuracyChart,
+  accuracyTable,
+  fillNumbers,
+  METHODS,
+  TASKS,
+  tally,
+  versusTable,
+} from "./results";
+import type { Demo } from "./strip";
 
 function need<T extends Element>(selector: string): T {
   const node = document.querySelector<T>(selector);
@@ -15,32 +24,40 @@ function need<T extends Element>(selector: string): T {
   return node;
 }
 
-watchMotion();
-const mbb = await getJson<Mbb>("/data/mbb.json");
-const name = (method: string) => method.replace("baseline:", "").replaceAll("_", " ");
-lineChart(need("#pareto"), {
-  title: "Exact answers against cache size",
-  xLabel: "Cache slots (% of prompt tokens)",
-  yLabel: "Exact answers",
-  xTicks: [0, 25, 50, 75, 100],
-  xFormat: String,
-  log: false,
-  series: mbb.runs.map((run, i) => ({
-    name: name(run.method),
-    color: COLOURS[i % COLOURS.length] as string,
-    points: run.points.map((p) => ({
-      x: p.budget,
-      y: p.quality,
-      lo: p.ci_low,
-      hi: p.ci_high,
-      what: `${p.budget}% of the cache`,
-    })),
-  })),
-  note: `Source: results/mbb.json (${mbb.generated_by}). Bands are bootstrap 95% intervals.`,
-});
-table(
-  need("#numbers"),
-  "Every point of the chart",
-  ["Method", ...(mbb.runs[0]?.points.map((p) => `${p.budget}%`) ?? [])],
-  mbb.runs.map((run) => [name(run.method), ...run.points.map((p) => p.quality.toFixed(3))]),
-);
+function choices(select: HTMLSelectElement, options: Record<string, string>): void {
+  for (const [value, text] of Object.entries(options)) select.add(new Option(text, value));
+}
+
+const mayAnimate = watchMotion();
+const [mbb, tasks] = await Promise.all([getJson<Mbb>("/data/mbb.json"), getJson<Tasks>("/data/tasks.json")]);
+
+async function figure(): Promise<void> {
+  mergeFigure(await getJson<Demo>("/data/merge-demo.json"), need, mayAnimate);
+}
+
+function results(): void {
+  const picker = need<HTMLSelectElement>("#task");
+  choices(picker, TASKS);
+  const draw = () => {
+    const task = picker.value;
+    accuracyChart(need("#pareto"), mbb, tasks, METHODS, task);
+    accuracyTable(need("#numbers"), mbb, tasks, METHODS, task);
+    accuracyChart(need("#ablation"), mbb, tasks, ABLATIONS, task);
+    accuracyTable(need("#ablation-numbers"), mbb, tasks, ABLATIONS, task);
+    versusTable(need("#versus"), tasks, task);
+  };
+  picker.addEventListener("change", draw);
+  draw();
+  fillNumbers(document, mbb, tasks);
+  for (const node of document.querySelectorAll<HTMLElement>("[data-tally]")) {
+    const t = tally(tasks, node.dataset.tally ?? "");
+    node.textContent = `${t.ahead} ahead, ${t.tie} ties, ${t.behind} behind`;
+  }
+  const ours = tasks.rows.filter((r) => r.method === "ours" && r.budget < 100 && r.task in TASKS);
+  const share = ours.map((r) => r.side_store_bytes / tasks.full_cache_bytes);
+  const percent = (v: number) => `${Math.round(100 * v)}%`;
+  need("#store-cost").textContent = `${percent(Math.min(...share))} to ${percent(Math.max(...share))}`;
+}
+
+results();
+await figure();

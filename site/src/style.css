@@ -18,6 +18,7 @@
   --t3: 1.953rem;
   --t4: 2.441rem;
   --t5: 3.052rem;
+  --fade: 0.45s;
   --serif: "Newsreader", Georgia, serif;
   --mono: "IBM Plex Mono", ui-monospace, monospace;
 }
@@ -345,6 +346,124 @@ footer {
     padding: var(--s3) var(--s2);
   }
 }
+.field {
+  display: inline-flex;
+  gap: var(--s1);
+  align-items: center;
+}
 .controls[hidden] {
   display: none;
+}
+.strip {
+  font: var(--t-1) / 2.1 var(--mono);
+  background: #fff;
+  border: 1px solid var(--grid);
+  padding: var(--s2);
+  max-height: 460px;
+  overflow-y: auto;
+}
+[data-motion="off"] {
+  --fade: 0s;
+}
+.tok {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  margin-right: 1ch;
+  transition:
+    opacity var(--fade),
+    margin var(--fade);
+}
+.word {
+  display: inline-block;
+  max-width: 14ch;
+  overflow: hidden;
+  white-space: nowrap;
+  transition: max-width var(--fade);
+}
+.tok:not([data-kind="plain"]) .word {
+  color: #5b34ad;
+  font-weight: 500;
+}
+.lock {
+  width: 10px;
+  height: 8px;
+  margin-left: 3px;
+  border-radius: 2px;
+  background: var(--accent);
+  position: relative;
+  flex: none;
+}
+.lock::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  bottom: 7px;
+  width: 6px;
+  height: 5px;
+  border: 1.5px solid var(--accent);
+  border-bottom: 0;
+  border-radius: 4px 4px 0 0;
+  box-sizing: border-box;
+}
+.tok[data-state="unread"] .word {
+  color: #6f747a;
+  font-weight: 400;
+}
+.tok[data-state="unread"] .lock {
+  opacity: 0.35;
+}
+.tok[data-state="away"] {
+  opacity: 0;
+  margin-right: 0;
+}
+.tok[data-state="away"] .word,
+.tok[data-state="host"] .word {
+  max-width: 0;
+}
+.tok[data-state="back"] .word {
+  background: #d9f2e1;
+  outline: 1px solid #2e9e5b;
+}
+.bubble {
+  width: var(--size);
+  height: var(--size);
+  min-width: 24px;
+  min-height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  font: 500 11px / 1 var(--mono);
+  cursor: pointer;
+}
+.bubble[hidden] {
+  display: none;
+}
+.legend .lock,
+.legend .bubble {
+  display: inline-block;
+  margin-right: var(--s1);
+  vertical-align: -1px;
+}
+.key .bubble {
+  min-width: 0;
+  min-height: 0;
+  width: 14px;
+  height: 14px;
+  vertical-align: -3px;
+}
+.key .restored {
+  background: #d9f2e1;
+  outline: 1px solid #2e9e5b;
+  padding: 0 4px;
+}
+#bubble-detail {
+  min-height: 3em;
+  overflow-wrap: anywhere;
+}
+#step {
+  flex: 1 1 240px;
+  min-width: 0;
 }

@@ -13,6 +13,7 @@ import typer
 
 from chronos_context import __version__, mbb
 from chronos_context import bench as benchmark
+from chronos_context import demo as demonstration
 from chronos_context import train as training
 from chronos_context.eval import run
 from chronos_context.policy import METHODS
@@ -100,3 +101,18 @@ def bench(
             for name in (out.name, "tasks.json", "instructions.json"):
                 shutil.copyfile(out.with_name(name), site / name)
     typer.echo(f"wrote {out} after {details['minutes']} min")
+
+
+@app.command()
+def demo(
+    out: Path = typer.Option(Path("site/public/data/merge-demo.json"), help="Where to write the recording."),
+    ckpt: Path = typer.Option(CHECKPOINT, help="Checkpoint to run."),
+    task: str = typer.Option("copy_span", help="Task of the example."),
+    length: int = typer.Option(320, help="Tokens in the prompt."),
+    ratio: float = typer.Option(0.35, help="Cache slots per prompt token."),
+    seed: int = typer.Option(5, help="Seed of the candidates."),
+) -> None:
+    """Record one run for the interactive figure."""
+    command = "chronos-context demo --out site/public/data/merge-demo.json"
+    _write(demonstration.export(training.load(ckpt), task, length, ratio, seed, command), out)
+    typer.echo(f"wrote {out}")

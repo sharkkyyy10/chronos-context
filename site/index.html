@@ -10,24 +10,146 @@
     <title>ChronosContext: merge or evict?</title>
     <meta name="description" content="Reversible, meaning-safe token merging for transformer key-value caches, measured against eviction." />
     <meta name="theme-color" content="#7A4FD0" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="ChronosContext" />
+    <meta property="og:description" content="Merge a model's memory or evict it? A small, rerunnable comparison under protected token classes." />
+    <meta property="og:url" content="https://chronos-context.shantpaulchanditala.workers.dev/" />
+    <meta property="og:image" content="https://chronos-context.shantpaulchanditala.workers.dev/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   </head>
   <body>
-    <a class="skip" href="#results">Skip to the results</a>
+    <a class="skip" href="#figure">Skip to the figure</a>
     <main>
       <header class="hero">
         <p class="kicker">Meaning Budget Lab · ChronosContext</p>
         <h1>Merge what's redundant, keep what matters, undo when needed.</h1>
-        <p class="claim">A model's memory of a long text fills up. This study compares merging that memory with evicting it.</p>
+        <p class="claim">A transformer remembers a text as one cache slot per token. When the slots run out, you can evict old entries or merge similar ones. We measured both.</p>
       </header>
+
+      <section id="figure" class="figure" aria-labelledby="figure-title">
+        <h2 id="figure-title">Watch a cache fill up</h2>
+        <div class="controls">
+          <button type="button" id="play" data-testid="play">Play</button>
+          <label for="step">Step</label>
+          <input id="step" data-testid="step" type="range" min="0" max="1" step="1" value="0" />
+          <span class="field">
+            <label for="layer">Layer</label>
+            <select id="layer" data-testid="layer"></select>
+          </span>
+        </div>
+        <p class="status" id="step-status" data-testid="step-status" aria-live="polite">Loading the recorded run…</p>
+        <section class="strip" id="strip" data-testid="strip" aria-label="Tokens of the example and the cache slots that hold them" tabindex="0"></section>
+        <ul class="legend key" aria-label="Key">
+          <li><span class="lock"></span>protected, never merged</li>
+          <li><span class="bubble"></span>one slot for several tokens; press it to look inside</li>
+          <li><span class="restored">word</span> just restored</li>
+        </ul>
+        <p class="status" id="bubble-detail" data-testid="bubble-detail" aria-live="polite">Press a bubble to see which tokens it holds.</p>
+        <p id="demo-answer" data-testid="demo-answer"></p>
+        <p class="note">A real run of the committed model, chosen because it restores tokens and answers correctly. Many runs do neither; the charts below count all of them.</p>
+      </section>
+
+      <section aria-labelledby="abstract">
+        <h2 id="abstract">Abstract</h2>
+        <p>A transformer's key-value cache grows with every token. When it has to stay small, entries are evicted or merged. We compare both on a small model and four synthetic long-context tasks, giving every method the same hard budget of slots. Locking numbers, names, dates, negations and the question explains most of the gains, and it helps eviction as much as merging. What merging adds is counting: a merged slot remembers how many tokens it stands for. What it loses is exact wording, which averaging blurs. Splitting merged slots again when the model looks at them helps a little at 35 and 50% of the slots, and hurts at 15%.</p>
+      </section>
+
+      <section aria-labelledby="method">
+        <h2 id="method">Method</h2>
+        <figure class="diagram">
+          <svg viewBox="0 0 760 170" role="img" aria-labelledby="diagram-title">
+            <title id="diagram-title">New tokens are tagged, similar slots are merged, originals go to a side store, and hot slots are restored</title>
+            <g class="d-box"><rect x="6" y="20" width="160" height="110" rx="8" /><text x="86" y="50">Tag</text><text x="86" y="76" class="d-small">numbers, names, dates,</text><text x="86" y="94" class="d-small">negations, question,</text><text x="86" y="112" class="d-small">last 64 tokens: locked</text></g>
+            <g class="d-box accent"><rect x="204" y="20" width="160" height="110" rx="8" /><text x="284" y="50">Match and merge</text><text x="284" y="76" class="d-small">pair similar keys,</text><text x="284" y="94" class="d-small">average by mass,</text><text x="284" y="112" class="d-small">until the budget fits</text></g>
+            <g class="d-box"><rect x="402" y="20" width="160" height="110" rx="8" /><text x="482" y="50">Side store</text><text x="482" y="76" class="d-small">originals of merged</text><text x="482" y="94" class="d-small">tokens, 16-bit,</text><text x="482" y="112" class="d-small">compressed</text></g>
+            <g class="d-box"><rect x="600" y="20" width="154" height="110" rx="8" /><text x="677" y="50">Restore</text><text x="677" y="76" class="d-small">a merged slot that is</text><text x="677" y="94" class="d-small">looked at twice in a</text><text x="677" y="112" class="d-small">row is split again</text></g>
+            <g class="d-arrow"><line x1="168" y1="75" x2="200" y2="75" /><path d="M192 70l8 5l-8 5" /><line x1="366" y1="75" x2="398" y2="75" /><path d="M390 70l8 5l-8 5" /><line x1="564" y1="75" x2="596" y2="75" /><path d="M588 70l8 5l-8 5" /></g>
+          </svg>
+        </figure>
+        <ol class="steps">
+          <li><strong>A slot has a mass.</strong> Attention adds the logarithm of the mass to the slot's score. A slot of three identical tokens then gets exactly the attention the three would have got together.</li>
+          <li><strong>The budget is hard.</strong> Text arrives 32 tokens at a time, and room is made before each piece is stored. No layer ever holds more slots than allowed, restores included.</li>
+          <li><strong>Protection is blind to the task.</strong> The tagger sees tokens, not questions. The filler text has numbers, names, dates and negations of its own, and they are protected too.</li>
+          <li><strong>Restoring is lazy.</strong> The step that notices a hot slot still reads the average. The next one reads the originals.</li>
+        </ol>
+        <p>The testbed is a four-layer transformer with 1.9 million weights, trained from scratch on a CPU. It reads synthetic texts and answers questions about them: one buried code, one code among three, how many items are not of a colour, and a 16-word quote to repeat.</p>
+      </section>
+
       <section aria-labelledby="results">
         <h2 id="results">Results</h2>
-        <p>How many answers stay exactly right when the cache is smaller than the text? Averages over four synthetic tasks.</p>
+        <p>With a full cache the model answers <span data-score="ours 100 all"></span> of the prompts. With a quarter of the slots, ours answers <span data-score="ours 25 all"></span> and eviction with the same protection <span data-score="baseline:evict_protect 25 all"></span>. Without protection, H2O-style eviction and naive merging both fall to about <span data-score="baseline:evict_h2o 25 all"></span>. With half of the slots or more, protected eviction is level with ours or slightly ahead.</p>
+        <p>The tasks pull in opposite directions. With a quarter of the slots, ours counts correctly in <span data-score="ours 25 count_negation"></span> of the prompts and protected eviction in <span data-score="baseline:evict_protect 25 count_negation"></span>. With half of the slots, ours repeats a 16-word quote in <span data-score="ours 50 copy_span"></span> and protected eviction in <span data-score="baseline:evict_protect 50 copy_span"></span>. Keeping only the newest tokens is best at quotes and poor at the rest.</p>
+        <div class="controls">
+          <label for="task">Task</label>
+          <select id="task" data-testid="task"></select>
+        </div>
         <div id="pareto" data-testid="pareto"></div>
-        <details><summary>Show the numbers</summary><div id="numbers" class="table-host"></div></details>
+        <details><summary>Show the numbers</summary><section id="numbers" class="table-host" aria-label="Accuracy numbers" tabindex="0"></section></details>
+        <h3>Wins, ties and losses</h3>
+        <p>Over four tasks and five cache sizes, with paired 95% intervals, ours is:</p>
+        <ul>
+          <li>against eviction with the same protection: <strong data-tally="baseline:evict_protect"></strong>;</li>
+          <li>against H2O-style eviction: <strong data-tally="baseline:evict_h2o"></strong>;</li>
+          <li>against naive merging: <strong data-tally="baseline:merge_naive"></strong>;</li>
+          <li>against protection without restore: <strong data-tally="ablation:no_restore"></strong>.</li>
+        </ul>
+        <details><summary>Show every difference</summary><section id="versus" class="table-host" aria-label="Paired differences" tabindex="0"></section></details>
+        <h3>What protection and restore each contribute</h3>
+        <p>Protection carries the method. With 15% of the slots it is worth <span data-gain="ablation:no_protection 15"></span> points. Restore is a mixed blessing: <span data-gain="ablation:no_restore 50"></span> points with half of the slots, <span data-gain="ablation:no_restore 15"></span> with 15%, where returning tokens crowd out everything else.</p>
+        <div id="ablation" data-testid="ablation"></div>
+        <details><summary>Show the numbers</summary><section id="ablation-numbers" class="table-host" aria-label="Ablation numbers" tabindex="0"></section></details>
+      </section>
+
+      <section aria-labelledby="limits">
+        <h2 id="limits">Honest limits</h2>
+        <ul>
+          <li>One small model and a made-up language. Nothing here shows that the ranking holds for large models.</li>
+          <li>Restoring needs the originals. The compressed side store takes <strong id="store-cost"></strong> of the full cache at half precision. That is ordinary memory, not attention slots, but it is not free.</li>
+          <li>The tagger knows this language perfectly. In real text, telling names and dates apart is harder and makes mistakes.</li>
+          <li>Two of the four tasks ask for numbers, a protected class. Protection is bound to help there; the quote is the test where it cannot.</li>
+          <li>The baselines are our own versions of the published ideas at this scale, not the authors' code.</li>
+          <li>We count slots, not seconds. Matching costs time that eviction does not.</li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="privacy">
+        <h2 id="privacy">Privacy</h2>
+        <p>The page is static. There are no cookies, analytics or third-party requests.</p>
+      </section>
+
+      <section aria-labelledby="reproduce">
+        <h2 id="reproduce">Reproduce</h2>
+        <pre tabindex="0"><code>git clone https://github.com/sharkkyyy10/chronos-context
+cd chronos-context
+bash scripts/setup.sh
+.venv/bin/python scripts/check_ckpt.py
+.venv/bin/chronos-context eval --method ours --ratio 0.35 --task needle
+.venv/bin/chronos-context bench --full --out results/mbb.json
+bash scripts/check.sh</code></pre>
+      </section>
+
+      <section aria-labelledby="cite">
+        <h2 id="cite">Cite</h2>
+        <p>See <a href="https://github.com/sharkkyyy10/chronos-context/blob/main/CITATION.cff">CITATION.cff</a> in the repository.</p>
       </section>
     </main>
-    <footer><p>Part of the Meaning Budget programme. Source: <a href="https://github.com/sharkkyyy10/chronos-context">github.com/sharkkyyy10/chronos-context</a>.</p></footer>
+    <footer>
+      <p>
+        Part of the Meaning Budget programme. Sibling repositories:
+        <a href="https://github.com/sharkkyyy10/graphdiet">GraphDiet</a>,
+        <a href="https://github.com/sharkkyyy10/chronos-reverse">ChronosReverse</a>,
+        <a href="https://github.com/sharkkyyy10/laplace-daemon">Laplace Daemon</a>,
+        <a href="https://github.com/sharkkyyy10/holographic-eigen-lattice">Holographic Eigen-Lattice</a>,
+        <a href="https://github.com/sharkkyyy10/neuro-symbolic-origami">Neuro-Symbolic Origami</a>,
+        <a href="https://github.com/sharkkyyy10/semantic-interceptor">Semantic Interceptor</a>,
+        <a href="https://github.com/sharkkyyy10/semantic-ca-graph-pruning">Semantic CA Graph Pruning</a>,
+        <a href="https://github.com/sharkkyyy10/poincare-tensor-fractal">Poincaré Tensor Fractal</a>.
+        Source: <a href="https://github.com/sharkkyyy10/chronos-context">github.com/sharkkyyy10/chronos-context</a>.
+      </p>
+    </footer>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
