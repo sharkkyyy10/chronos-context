@@ -49,7 +49,7 @@ Everything below differs from [BUILD_PLAN.md](BUILD_PLAN.md) or settles somethin
   comparison of merging with evicting would really be a comparison of protection with no protection.
 - **Extra ablation `window_only`:** merging with the recent window but no protected classes.
 - **The full run uses 200 prompts per task** and takes 34 minutes on eight cores. The quick run uses four methods,
-  one budget and 512-token prompts.
+  one budget and 512-token prompts. A second full run gave the same `mbb.json` byte for byte.
 - **Ablations are named `ablation:…`** in `mbb.json`, so that only real alternatives count as baselines.
 - **Quality is the share of prompts answered exactly,** averaged over the four tasks. The interval resamples prompt
   numbers across all tasks together.

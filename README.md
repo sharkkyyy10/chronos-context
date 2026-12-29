@@ -2,11 +2,33 @@
 
 > Merge what's redundant, keep what matters, undo when needed.
 
-A transformer remembers a text as one key-value pair per token. This project studies what to do when that memory is full: merge similar entries or evict them.
+A transformer remembers a text as one key-value pair per token. This project studies what to do when that memory is full: merge similar entries, or evict them. It runs on a CPU, with a small model whose weights are in this repository.
 
-**Status:** the benchmark is complete ([results/mbb.json](results/mbb.json), [results/tasks.json](results/tasks.json)); so is the interactive figure (`site/`); the write-up follows. The plan is in [docs/BUILD_PLAN.md](docs/BUILD_PLAN.md).
+**Live:** https://chronos-context.shantpaulchanditala.workers.dev
 
-The unit of `mbb.json` is `percent_kv`: live cache slots as a percentage of the prompt's tokens. This differs from the token and byte budgets of the sibling projects.
+![A cache after reading 320 tokens: merged tokens appear as numbered bubbles, protected tokens carry a lock](docs/figure.png)
+
+## What it is, and what it is not
+
+It is a reproduction and benchmark study. Every method gets the same hard limit on cache slots, and one evicting method also gets the same protected tokens as ours. Three findings:
+
+1. **Locking exact tokens matters more than the choice between merging and evicting.** With 15% of the slots, locking numbers, names, dates, negations and the question raises our score from 32% to 62% of the prompts.
+2. **With the same tokens locked, merging is not better overall.** It counts better, probably because a merged slot remembers how many tokens it stands for. It copies worse, because an averaged slot no longer holds exact words.
+3. **Undoing merges on demand gains little.** It adds 1.6 points with half of the slots and costs 4.1 points with 15%.
+
+It is not a drop-in speed-up for a language model. We did not test a pretrained one.
+
+## Quickstart
+
+You need Python 3.11 or newer, Node.js 22 or newer, and bash.
+
+```bash
+git clone https://github.com/sharkkyyy10/chronos-context
+cd chronos-context
+bash scripts/setup.sh
+.venv/bin/chronos-context eval --method ours --ratio 0.35 --task needle
+.venv/bin/chronos-context eval --method evict_h2o --ratio 0.35 --task needle
+```
 
 ## Results
 
@@ -112,6 +134,30 @@ This follows [The Pitfalls of KV Cache Compression](https://arxiv.org/abs/2510.0
 - **Results on large models.** We did not run a pretrained model. Nothing here confirms or refutes the published numbers on Llama-class models.
 - **Speed.** We count cache slots. The papers also report throughput; we did not measure it.
 
+## How it works
+
+1. **Tag.** Rules mark numbers, names, dates, negations and the question. They look at tokens only and never at the task. These tokens and the newest 64 are locked.
+2. **Match and merge.** When room is needed, older slots are paired by the similarity of their keys. The most similar pairs become one slot, averaged by mass. Mass is the number of tokens a slot stands for, and attention adds its logarithm to the slot's score. A slot of three identical tokens therefore gets the attention that the three would have got.
+3. **Keep the originals.** Merged keys and values go to a side store, as 16-bit numbers compressed with zstd.
+4. **Restore.** If a merged slot draws more than 20% of an attention head in two single-token steps in a row, up to 32 of its tokens return before the next step. Other slots merge to make room, so the limit always holds.
+
+The testbed is a four-layer transformer with 1.9 million weights, trained from scratch on synthetic text. The full design is in [docs/BUILD_PLAN.md](docs/BUILD_PLAN.md); [docs/DEVIATIONS.md](docs/DEVIATIONS.md) lists every departure from it.
+
+`results/mbb.json` follows the format of the Meaning Budget Benchmark. Its budget unit is `percent_kv`: live cache slots as a percentage of the prompt's tokens. This is an exception, since the sibling projects count tokens or bytes.
+
+## Honest limits
+
+- One small model and a made-up language. The ranking of methods may differ on large models.
+- Restoring needs the originals. The compressed side store takes 42% to 84% of the full cache at 16-bit precision. It is ordinary memory, not attention slots, but it is not free.
+- The tagger knows this language perfectly. In real text, telling names and dates apart is harder and makes mistakes.
+- Two of the four tasks ask for numbers, which are locked. Protection is bound to help there; the copying task shows where it does not.
+- The baselines are our own versions of the published ideas, not the authors' code.
+- We count slots, not seconds. Matching costs time that evicting does not.
+
+## Privacy
+
+The command line tool never uses the network. The site is static: no cookies, no analytics, no third-party requests.
+
 ## Prior art
 
 Novelty status: we found no defensible new technique here; this is a reproduction and benchmark study.
@@ -134,3 +180,5 @@ bash scripts/setup.sh                                             # once
 .venv/bin/chronos-context report                                  # refresh the tables above
 bash scripts/check.sh                                             # the quality gate
 ```
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the workflow, [SECURITY.md](SECURITY.md) for reporting issues and [CITATION.cff](CITATION.cff) for citing. MIT licence.
