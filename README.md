@@ -141,7 +141,7 @@ This follows [The Pitfalls of KV Cache Compression](https://arxiv.org/abs/2510.0
 3. **Keep the originals.** Merged keys and values go to a side store, as 16-bit numbers compressed with zstd.
 4. **Restore.** If a merged slot draws more than 20% of an attention head in two single-token steps in a row, up to 32 of its tokens return before the next step. Other slots merge to make room, so the limit always holds.
 
-The testbed is a four-layer transformer with 1.9 million weights, trained from scratch on synthetic text. The full design is in [docs/BUILD_PLAN.md](docs/BUILD_PLAN.md); [docs/DEVIATIONS.md](docs/DEVIATIONS.md) lists every departure from it.
+The testbed is a four-layer transformer with 1.9 million weights, trained from scratch on synthetic text. Training again on the same machine (13 to 18 minutes) gave exactly the same weights, and a second full benchmark run gave the same `results/mbb.json`. The full design is in [docs/BUILD_PLAN.md](docs/BUILD_PLAN.md); [docs/DEVIATIONS.md](docs/DEVIATIONS.md) lists every departure from it.
 
 `results/mbb.json` follows the format of the Meaning Budget Benchmark. Its budget unit is `percent_kv`: live cache slots as a percentage of the prompt's tokens. This is an exception, since the sibling projects count tokens or bytes.
 
@@ -176,6 +176,7 @@ What we add is the comparison: merging and evicting under the same protected cla
 bash scripts/setup.sh                                             # once
 .venv/bin/chronos-context eval --method ours --ratio 0.35         # one method on one task
 .venv/bin/chronos-context bench --full --out results/mbb.json     # everything: 34 minutes on eight cores
+.venv/bin/chronos-context train --out checkpoints/tiny.pt           # train the model again
 (cd site && npm run dev)                                          # the page, on a local port
 .venv/bin/chronos-context report                                  # refresh the tables above
 bash scripts/check.sh                                             # the quality gate

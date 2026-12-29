@@ -19,8 +19,9 @@ Everything below differs from [BUILD_PLAN.md](BUILD_PLAN.md) or settles somethin
 
 ## Testbed
 
-- **Training takes 18 minutes** on an eight-core laptop CPU that was also doing other work, not 6. It reads 15
-  million tokens; counting is learned last and needs them.
+- **Training takes 13 to 18 minutes** with eight threads on a laptop CPU that was also doing other work, not 6. It
+  reads 15 million tokens; counting is learned last and needs them. A second training on the same machine gave the
+  same weight hash.
 - **Five tasks are trained, not four.** The instruction study of section 4 must run on the committed checkpoint, so
   its task is part of the training mix from the start.
 - **Copy drills.** The first 300 steps only repeat random blocks. Without them the model learned to copy nothing in
