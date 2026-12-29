@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en" data-motion="on">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'"
+    />
+    <title>ChronosContext: merge or evict?</title>
+    <meta name="description" content="Reversible, meaning-safe token merging for transformer key-value caches, measured against eviction." />
+    <meta name="theme-color" content="#7A4FD0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body>
+    <a class="skip" href="#results">Skip to the results</a>
+    <main>
+      <header class="hero">
+        <p class="kicker">Meaning Budget Lab · ChronosContext</p>
+        <h1>Merge what's redundant, keep what matters, undo when needed.</h1>
+        <p class="claim">A model's memory of a long text fills up. This study compares merging that memory with evicting it.</p>
+      </header>
+      <section aria-labelledby="results">
+        <h2 id="results">Results</h2>
+        <p>Before any model runs: how often does a short fact survive when a cache keeps only certain positions?</p>
+        <div id="pareto" data-testid="pareto"></div>
+        <details><summary>Show the numbers</summary><div id="numbers" class="table-host"></div></details>
+      </section>
+    </main>
+    <footer><p>Part of the Meaning Budget programme. Source: <a href="https://github.com/sharkkyyy10/chronos-context">github.com/sharkkyyy10/chronos-context</a>.</p></footer>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

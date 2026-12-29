@@ -1,0 +1,157 @@
+{
+  "mbb_version": 1,
+  "protocol": "chronos-context",
+  "protocol_version": "0.1.0",
+  "task": "fact_survival",
+  "quality_metric": "surviving_fraction",
+  "budget_unit": "percent_kv",
+  "runs": [
+    {
+      "method": "recent_window",
+      "points": [
+        {
+          "budget": 15,
+          "quality": 0.148313,
+          "ci_low": 0.133372,
+          "ci_high": 0.162877,
+          "n": 2000
+        },
+        {
+          "budget": 25,
+          "quality": 0.253125,
+          "ci_low": 0.235119,
+          "ci_high": 0.270944,
+          "n": 2000
+        },
+        {
+          "budget": 35,
+          "quality": 0.342687,
+          "ci_low": 0.322372,
+          "ci_high": 0.362569,
+          "n": 2000
+        },
+        {
+          "budget": 50,
+          "quality": 0.498312,
+          "ci_low": 0.478058,
+          "ci_high": 0.519691,
+          "n": 2000
+        },
+        {
+          "budget": 75,
+          "quality": 0.744125,
+          "ci_low": 0.724125,
+          "ci_high": 0.763194,
+          "n": 2000
+        },
+        {
+          "budget": 100,
+          "quality": 1.0,
+          "ci_low": 1.0,
+          "ci_high": 1.0,
+          "n": 2000
+        }
+      ]
+    },
+    {
+      "method": "baseline:sinks_and_recent",
+      "points": [
+        {
+          "budget": 15,
+          "quality": 0.1465,
+          "ci_low": 0.132369,
+          "ci_high": 0.160756,
+          "n": 2000
+        },
+        {
+          "budget": 25,
+          "quality": 0.25175,
+          "ci_low": 0.233619,
+          "ci_high": 0.269814,
+          "n": 2000
+        },
+        {
+          "budget": 35,
+          "quality": 0.341187,
+          "ci_low": 0.32062,
+          "ci_high": 0.361252,
+          "n": 2000
+        },
+        {
+          "budget": 50,
+          "quality": 0.496688,
+          "ci_low": 0.476375,
+          "ci_high": 0.518511,
+          "n": 2000
+        },
+        {
+          "budget": 75,
+          "quality": 0.74225,
+          "ci_low": 0.722187,
+          "ci_high": 0.761566,
+          "n": 2000
+        },
+        {
+          "budget": 100,
+          "quality": 1.0,
+          "ci_low": 1.0,
+          "ci_high": 1.0,
+          "n": 2000
+        }
+      ]
+    },
+    {
+      "method": "baseline:random",
+      "points": [
+        {
+          "budget": 15,
+          "quality": 0.15,
+          "ci_low": 0.144563,
+          "ci_high": 0.155689,
+          "n": 2000
+        },
+        {
+          "budget": 25,
+          "quality": 0.25425,
+          "ci_low": 0.248,
+          "ci_high": 0.261313,
+          "n": 2000
+        },
+        {
+          "budget": 35,
+          "quality": 0.351187,
+          "ci_low": 0.344438,
+          "ci_high": 0.358816,
+          "n": 2000
+        },
+        {
+          "budget": 50,
+          "quality": 0.498,
+          "ci_low": 0.490123,
+          "ci_high": 0.505563,
+          "n": 2000
+        },
+        {
+          "budget": 75,
+          "quality": 0.750437,
+          "ci_low": 0.743623,
+          "ci_high": 0.757127,
+          "n": 2000
+        },
+        {
+          "budget": 100,
+          "quality": 1.0,
+          "ci_low": 1.0,
+          "ci_high": 1.0,
+          "n": 2000
+        }
+      ]
+    }
+  ],
+  "environment": {
+    "python": "3.14.8",
+    "platform": "linux-x86_64",
+    "seed": 1234
+  },
+  "generated_by": "chronos-context bench --full --out results/mbb.json"
+}
